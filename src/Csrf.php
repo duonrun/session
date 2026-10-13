@@ -45,6 +45,11 @@ class Csrf
 		$this->session->set($this->key, $tokens);
 	}
 
+	public function clear(): void
+	{
+		$this->session->set($this->key, []);
+	}
+
 	public function verify(
 		string $page = 'default',
 		#[\SensitiveParameter]
@@ -60,7 +65,7 @@ class Csrf
 			return false;
 		}
 
-		$savedToken = $this->savedToken($page);
+		$savedToken = $this->tokens()[$page] ?? null;
 
 		if ($savedToken === null) {
 			return false;
@@ -77,14 +82,6 @@ class Csrf
 		$this->session->set($this->key, $tokens);
 
 		return $token;
-	}
-
-	private function savedToken(string $page): ?string
-	{
-		$tokens = $this->tokens();
-		$token = $tokens[$page] ?? null;
-
-		return is_string($token) ? $token : null;
 	}
 
 	private function initStorage(): void

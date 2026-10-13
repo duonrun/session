@@ -52,7 +52,7 @@ A custom handler must implement `SessionUpdateTimestampHandlerInterface` while `
 $session = new Session(['use_strict_mode' => false], handler: $handler);
 ```
 
-Call `$session->regenerate()` after `start()` when a user logs in or changes privileges. Call `$session->destroy()` on logout.
+Call `$session->regenerate()` after `start()` when a user logs in or changes privileges. It replaces the session ID and removes all CSRF tokens, so a token issued before the login no longer verifies; render forms again afterwards. Call `$session->destroy()` on logout.
 
 Call `$session->close()` after your last session read or write to write the current session data and close the active session for the current request. This releases PHP's session lock early, which helps long-running requests, downloads, and streamed responses avoid blocking other requests from the same session. Start the session again before accessing session data after `close()`.
 
@@ -173,9 +173,10 @@ if (!$session->csrf->verify('contact')) {
 
 $token = $session->csrf->refresh('contact');
 $session->csrf->remove('contact');
+$session->csrf->clear();
 ```
 
-`refresh()` replaces a token and returns the new value. `remove()` deletes the token for a page.
+`refresh()` replaces a token and returns the new value. `remove()` deletes the token for a page. `clear()` deletes the tokens of all pages.
 
 `Csrf` can also be used directly with custom names:
 
@@ -187,5 +188,7 @@ $csrf = new Csrf(
     header: 'X-CSRF-Token',
 );
 ```
+
+`$session->regenerate()` only clears the tokens of `$session->csrf`. A `Csrf` created directly with a custom `key` keeps its tokens elsewhere: call its `clear()` after `regenerate()`, or provide it through [custom helpers](#custom-helpers) instead.
 
 `verify()` reads the token from the explicit argument, `$_POST['_token']`, or the `X-CSRF-Token` request header.

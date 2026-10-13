@@ -102,6 +102,18 @@ final class CsrfTest extends TestCase
 		self::assertArrayNotHasKey('albums', $this->session->get('celema_csrf_tokens'));
 	}
 
+	public function testCsrfClearDeletesAllTokens(): void
+	{
+		$csrf = new Csrf($this->session);
+		$default = $csrf->token();
+		$albums = $csrf->token('albums');
+
+		$csrf->clear();
+
+		self::assertFalse($csrf->verify(token: $default));
+		self::assertFalse($csrf->verify('albums', $albums));
+	}
+
 	public function testCsrfVerifyPost(): void
 	{
 		$csrf = new Csrf($this->session);

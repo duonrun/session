@@ -280,4 +280,13 @@ final class SessionTest extends TestCase
 
 		self::assertNotSame($id, session_id());
 	}
+
+	public function testRegenerateRemovesCsrfTokens(): void
+	{
+		$this->session->start();
+		$token = $this->session->csrf->token();
+		$this->session->regenerate();
+
+		self::assertFalse($this->session->csrf->verify(token: $token));
+	}
 }

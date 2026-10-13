@@ -268,6 +268,9 @@ class Session
 		if (!session_regenerate_id(true)) {
 			throw new RuntimeException('Session id regeneration failed');
 		}
+
+		// A token issued before a login must not stay valid for the session after it.
+		$this->csrf->clear();
 	}
 
 	private function assertActive(): void
