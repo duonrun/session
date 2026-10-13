@@ -2,7 +2,9 @@
 
 ## [Unreleased](https://codefloe.com/celema/session/compare/0.3.0...HEAD)
 
-No notable changes since the last release.
+### Fixed
+
+- Remembered URIs whose path contains a colon followed by digits, such as `/albums:42`, are no longer rejected as unsafe.
 
 ## [0.3.0](https://codefloe.com/celema/session/src/tag/0.3.0) (2026-07-18)
 

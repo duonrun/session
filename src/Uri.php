@@ -72,17 +72,6 @@ class Uri
 			return false;
 		}
 
-		if (!str_starts_with($decodedUri, '/') || str_starts_with($decodedUri, '//')) {
-			return false;
-		}
-
-		$parts = parse_url($uri);
-
-		return (
-			is_array($parts)
-				&& !array_key_exists('scheme', $parts)
-				&& !array_key_exists('host', $parts)
-				&& array_key_exists('path', $parts)
-		);
+		return !str_starts_with($decodedUri, '//');
 	}
 }

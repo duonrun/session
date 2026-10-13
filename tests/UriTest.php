@@ -59,6 +59,22 @@ final class UriTest extends TestCase
 		self::assertSame('/albums', $uri->pull());
 	}
 
+	public function testPullReturnsPathsWithColons(): void
+	{
+		$this->session->start();
+
+		foreach ([
+			'/albums:42',
+			'/albums:42/edit',
+			'/shows/2026-10-13T20:30',
+			'/albums?released=20:30',
+		] as $uri) {
+			$this->uri->remember($uri);
+
+			self::assertSame($uri, $this->uri->pull('/safe'));
+		}
+	}
+
 	public function testPullRejectsUnsafeRedirects(): void
 	{
 		$this->session->start();
