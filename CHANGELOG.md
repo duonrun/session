@@ -1,6 +1,10 @@
 # Changelog
 
-## [Unreleased](https://codefloe.com/celema/session/compare/0.3.0...HEAD)
+## [Unreleased](https://codefloe.com/celema/session/compare/0.4.0...HEAD)
+
+No notable changes since the last release.
+
+## [0.4.0](https://codefloe.com/celema/session/src/tag/0.4.0) (2026-10-13)
 
 ### Breaking
 
