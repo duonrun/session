@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Celema\Session;
 
 use SessionHandlerInterface;
+use SessionUpdateTimestampHandlerInterface;
 
 /** @api */
 class Session
@@ -76,6 +77,17 @@ class Session
 
 		if ($this->name) {
 			session_name($this->name);
+		}
+
+		// PHP skips strict mode's id validation without warning when the handler lacks validateId().
+		if (
+			$this->handler
+			&& $this->options['use_strict_mode']
+			&& !$this->handler instanceof SessionUpdateTimestampHandlerInterface
+		) {
+			throw new RuntimeException(
+				'Session handler must implement SessionUpdateTimestampHandlerInterface to support strict mode',
+			);
 		}
 
 		if ($this->handler && !session_set_save_handler($this->handler, true)) {

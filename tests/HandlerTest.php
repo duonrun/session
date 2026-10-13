@@ -15,6 +15,7 @@ namespace Celema\Session {
 namespace Celema\Session\Tests {
 	use Celema\Session\RuntimeException;
 	use Celema\Session\Session;
+	use SessionHandler;
 
 	final class HandlerTest extends TestCase
 	{
@@ -51,6 +52,39 @@ namespace Celema\Session\Tests {
 			self::assertSame('custom', $session->name());
 			self::assertSame('value', $session->get('test'));
 			self::assertTrue($handler->visited);
+
+			$session->destroy();
+		}
+
+		public function testCustomHandlerRejectsUnknownId(): void
+		{
+			session_id('unknown0000000000000000000000000');
+			$session = new Session(handler: new TestSessionHandler());
+			$session->start();
+
+			self::assertNotSame('unknown0000000000000000000000000', $session->id());
+
+			$session->destroy();
+		}
+
+		public function testHandlerWithoutIdValidationThrows(): void
+		{
+			$session = new Session(handler: new SessionHandler());
+
+			$this->expectException(RuntimeException::class);
+			$this->expectExceptionMessage(
+				'Session handler must implement SessionUpdateTimestampHandlerInterface to support strict mode',
+			);
+
+			$session->start();
+		}
+
+		public function testHandlerWithoutIdValidationStartsWithoutStrictMode(): void
+		{
+			$session = new Session(['use_strict_mode' => false], handler: new SessionHandler());
+			$session->start();
+
+			self::assertTrue($session->active());
 
 			$session->destroy();
 		}

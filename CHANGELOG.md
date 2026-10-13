@@ -2,6 +2,10 @@
 
 ## [Unreleased](https://codefloe.com/celema/session/compare/0.3.0...HEAD)
 
+### Breaking
+
+- `Session::start()` now throws when `use_strict_mode` is enabled and a custom session handler does not implement `SessionUpdateTimestampHandlerInterface`. PHP silently skips strict session ID validation for such handlers. Implement the interface or set `use_strict_mode` to `false`.
+
 ### Fixed
 
 - Remembered URIs whose path contains a colon followed by digits, such as `/albums:42`, are no longer rejected as unsafe.

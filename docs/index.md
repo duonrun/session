@@ -46,6 +46,12 @@ Set `cache_limiter` to `''` only if your application sends its own cache headers
 
 If you pass a custom session handler, `start()` throws when PHP cannot register it.
 
+A custom handler must implement `SessionUpdateTimestampHandlerInterface` while `use_strict_mode` is enabled, otherwise `start()` throws. PHP only rejects unknown session IDs when the handler provides `validateId()`; without it, strict mode accepts any ID and gives no warning. PHP's built-in `SessionHandler` class does not provide it. If you cannot implement the interface, set `use_strict_mode` to `false` and accept that the handler adopts unknown session IDs:
+
+```php
+$session = new Session(['use_strict_mode' => false], handler: $handler);
+```
+
 Call `$session->regenerate()` after `start()` when a user logs in or changes privileges. Call `$session->destroy()` on logout.
 
 Call `$session->close()` after your last session read or write to write the current session data and close the active session for the current request. This releases PHP's session lock early, which helps long-running requests, downloads, and streamed responses avoid blocking other requests from the same session. Start the session again before accessing session data after `close()`.

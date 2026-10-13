@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Celema\Session\Tests;
 
 use SessionHandlerInterface;
+use SessionUpdateTimestampHandlerInterface;
 
-class TestSessionHandler implements SessionHandlerInterface
+class TestSessionHandler implements SessionHandlerInterface, SessionUpdateTimestampHandlerInterface
 {
 	public array $sessions;
 	public bool $visited = false;
@@ -46,5 +47,15 @@ class TestSessionHandler implements SessionHandlerInterface
 	public function gc($maxlifetime): int|false
 	{
 		return 1;
+	}
+
+	public function validateId(string $id): bool
+	{
+		return array_key_exists($id, $this->sessions);
+	}
+
+	public function updateTimestamp(string $id, string $data): bool
+	{
+		return true;
 	}
 }
