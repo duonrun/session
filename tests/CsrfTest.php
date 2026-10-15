@@ -44,8 +44,10 @@ final class CsrfTest extends TestCase
 	{
 		$csrf = new Csrf($this->session);
 		$token = $csrf->token();
+		$bytes = base64_decode($token, true);
 
-		self::assertSame(44, strlen($token));
+		self::assertIsString($bytes);
+		self::assertSame(32, strlen($bytes));
 		self::assertSame($token, $this->session->get('celema_csrf_tokens')['default']);
 	}
 
@@ -146,6 +148,17 @@ final class CsrfTest extends TestCase
 		self::assertFalse($csrf->verify());
 	}
 
+	public function testCsrfVerifyPrefersPostOverHeader(): void
+	{
+		$csrf = new Csrf($this->session);
+		$token = $csrf->token();
+
+		$_POST['_token'] = $token;
+		$_SERVER['HTTP_X_CSRF_TOKEN'] = 'empty words';
+
+		self::assertTrue($csrf->verify());
+	}
+
 	public function testCsrfCustomKeys(): void
 	{
 		$csrf = new Csrf(
@@ -185,6 +198,11 @@ final class CsrfTest extends TestCase
 		$_SESSION['celema_csrf_tokens']['default'] = '';
 
 		self::assertFalse($csrf->verify());
+		self::assertFalse($csrf->verify(token: ''));
+
+		$_SESSION['celema_csrf_tokens']['default'] = '0';
+
+		self::assertFalse($csrf->verify(token: '0'));
 	}
 
 	public function testCsrfVerifyEmptyToken(): void

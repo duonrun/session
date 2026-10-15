@@ -54,10 +54,6 @@ class Uri
 
 	private static function isLocal(string $uri): bool
 	{
-		if ($uri === '') {
-			return false;
-		}
-
 		if (!str_starts_with($uri, '/') || str_starts_with($uri, '//')) {
 			return false;
 		}

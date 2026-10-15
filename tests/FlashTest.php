@@ -80,13 +80,15 @@ final class FlashTest extends TestCase
 		$this->session->start();
 		$this->flash->add('Your existence is a script');
 		$this->flash->add('Time is a thing we must accept', 'error');
+		$this->flash->add('Nothing is forever', 'error');
 
 		$errors = $this->flash->peek('error');
-		self::assertCount(1, $errors);
-		self::assertSame('error', $errors[0]['queue']);
+		self::assertCount(2, $errors);
+		self::assertSame('Time is a thing we must accept', $errors[0]['message']);
+		self::assertSame('Nothing is forever', $errors[1]['message']);
 
 		$flashes = $this->flash->peek();
-		self::assertCount(2, $flashes);
+		self::assertCount(3, $flashes);
 		self::assertTrue($this->flash->has('error'));
 	}
 
@@ -142,6 +144,8 @@ final class FlashTest extends TestCase
 		$this->session->set(Flash::STORAGE, [
 			'invalid',
 			['message' => 'Saved.', 'queue' => 'default'],
+			['message' => 'Unqueued.'],
+			['queue' => 'default'],
 		]);
 
 		$flashes = $this->flash->pop();

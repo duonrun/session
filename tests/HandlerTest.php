@@ -56,6 +56,19 @@ namespace Celema\Session\Tests {
 			$session->destroy();
 		}
 
+		public function testStartWithCustomHandlerIsIdempotent(): void
+		{
+			$session = new Session(handler: new TestSessionHandler());
+			$session->start();
+			$id = $session->id();
+
+			$session->start();
+
+			self::assertSame($id, $session->id());
+
+			$session->destroy();
+		}
+
 		public function testCustomHandlerRejectsUnknownId(): void
 		{
 			session_id('unknown0000000000000000000000000');

@@ -113,17 +113,16 @@ class Session
 			$name = session_name();
 			if ($name !== false) {
 				/** @psalm-suppress InvalidArrayOffset PHP 8.5 exposes partitioned cookies. */
-				$partitioned = (bool) ($params['partitioned'] ?? false);
 				$options = [
 					'expires' => time() - 42000,
-					'path' => (string) $params['path'],
-					'secure' => (bool) $params['secure'],
-					'httponly' => (bool) $params['httponly'],
-					'samesite' => (string) $params['samesite'],
-					'partitioned' => $partitioned,
+					'path' => $params['path'],
+					'secure' => $params['secure'],
+					'httponly' => $params['httponly'],
+					'samesite' => $params['samesite'],
+					'partitioned' => $params['partitioned'],
 				];
 
-				$domain = (string) $params['domain'];
+				$domain = $params['domain'];
 				if ($domain !== '') {
 					$options['domain'] = $domain;
 				}
@@ -181,8 +180,6 @@ class Session
 	/** @param non-empty-string $key */
 	public function get(string $key, mixed $default = null): mixed
 	{
-		$this->assertActive();
-
 		if ($this->has($key)) {
 			return $_SESSION[$key];
 		}
@@ -202,8 +199,6 @@ class Session
 	 */
 	public function pull(string $key, mixed $default = null): mixed
 	{
-		$this->assertActive();
-
 		if ($this->has($key)) {
 			$value = $_SESSION[$key];
 			unset($_SESSION[$key]);

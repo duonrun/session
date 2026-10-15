@@ -45,6 +45,10 @@ final class UriTest extends TestCase
 		$this->uri->remember('/albums', -3600);
 
 		self::assertSame('/dashboard', $this->uri->pull('/dashboard'));
+
+		$this->uri->remember('/albums', 0);
+
+		self::assertSame('/dashboard', $this->uri->pull('/dashboard'));
 	}
 
 	public function testCustomStorageKey(): void
@@ -105,7 +109,15 @@ final class UriTest extends TestCase
 
 		self::assertSame('/safe', $this->uri->pull('/safe'));
 
+		$this->session->set(Uri::REMEMBERED, new \stdClass());
+
+		self::assertSame('/safe', $this->uri->pull('/safe'));
+
 		$this->session->set(Uri::REMEMBERED, ['uri' => '/albums']);
+
+		self::assertSame('/safe', $this->uri->pull('/safe'));
+
+		$this->session->set(Uri::REMEMBERED, ['uri' => '/albums', 'expires' => (string) (time() + 3600)]);
 
 		self::assertSame('/safe', $this->uri->pull('/safe'));
 	}

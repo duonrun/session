@@ -127,6 +127,30 @@ final class SessionTest extends TestCase
 		self::assertSame([], $this->session->all());
 	}
 
+	public function testClearFailsWhenUninitialized(): void
+	{
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('Session not started');
+
+		$this->session->clear();
+	}
+
+	public function testHasFailsWhenUninitialized(): void
+	{
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('Session not started');
+
+		$this->session->has('Chuck');
+	}
+
+	public function testRemoveFailsWhenUninitialized(): void
+	{
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('Session not started');
+
+		$this->session->remove('Chuck');
+	}
+
 	public function testSessionPullThrowsWhenMissing(): void
 	{
 		$this->session->start();
@@ -222,6 +246,7 @@ final class SessionTest extends TestCase
 		$this->session->destroy();
 
 		self::assertFalse($this->session->active());
+		self::assertSame([], $_SESSION);
 	}
 
 	public function testDestroyFailsWhenUninitialized(): void

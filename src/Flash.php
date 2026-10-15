@@ -59,16 +59,10 @@ class Flash
 
 	public function clear(?string $queue = null): void
 	{
-		if ($queue === null) {
-			$this->session->set($this->key, []);
-
-			return;
-		}
-
 		$messages = $this->messages();
 
 		foreach ($messages as $key => $message) {
-			if ($message['queue'] === $queue) {
+			if ($queue === null || $message['queue'] === $queue) {
 				unset($messages[$key]);
 			}
 		}
